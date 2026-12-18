@@ -1,16 +1,33 @@
+import { useEffect, useState } from "react";
 import dayjs from "dayjs";
 import { useLanguageStore } from "#store/language.js";
 import { useThemeStore } from "#store/theme.js";
 import { getTranslation } from "#constants/translations.js";
 import useWindowStore from "#store/window";
+import { locations } from "#constants/index.js";
 
 const Navbar = () => {
-  const {openWindow} = useWindowStore();
+  const { openWindow } = useWindowStore();
   const language = useLanguageStore((state) => state.language);
   const toggleLanguage = useLanguageStore((state) => state.toggleLanguage);
   const theme = useThemeStore((state) => state.theme);
   const toggleTheme = useThemeStore((state) => state.toggleTheme);
   const navLinks = getTranslation(language, "navLinks");
+
+  const [now, setNow] = useState(() => dayjs());
+
+  useEffect(() => {
+    const interval = setInterval(() => setNow(dayjs()), 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleOpenNav = (type) => {
+    if (type === "finder") {
+      openWindow("finder", { ...locations.work, isSpecialView: false });
+      return;
+    }
+    openWindow(type);
+  };
 
   return (
     <nav>
@@ -18,45 +35,68 @@ const Navbar = () => {
         <img src="/images/logo.svg" alt="logo" />
         <p className="font-bold">Alfredo Portfolio</p>
         <ul>
-          {navLinks.map(({ id, name , type }) => (
-            <li key={id} onClick={()=>openWindow(type) }>
-              <p>{name}</p>
+          {navLinks.map(({ id, name, type }) => (
+            <li key={id}>
+              <button
+                type="button"
+                onClick={() => handleOpenNav(type)}
+                className="text-sm cursor-pointer hover:underline transition-all bg-transparent"
+                style={{ color: "var(--text-primary)" }}
+              >
+                {name}
+              </button>
             </li>
           ))}
         </ul>
       </div>
+
       <div>
         <ul>
           <li>
             <button
+              type="button"
               onClick={toggleLanguage}
               className="language-btn"
-              title={language === 'es' ? 'Change to English' : 'Cambiar a Español'}
+              title={language === "es" ? "Change to English" : "Cambiar a Español"}
             >
-              {language === 'es' ? 'EN' : 'ES'}
+              {language === "es" ? "EN" : "ES"}
             </button>
           </li>
           <li>
-            <img src="/icons/wifi.svg" className="icon-hover" alt="wifi" />
+            <button
+              type="button"
+              onClick={() => openWindow("finder", { ...locations.work, isSpecialView: false })}
+              className="icon-btn cursor-pointer"
+              aria-label={getTranslation(language, "openSearch")}
+              title={getTranslation(language, "openSearch")}
+            >
+              <img src="/icons/search.svg" className="nav-icon" alt="" />
+            </button>
           </li>
           <li>
-            <img src="/icons/search.svg" className="icon-hover" alt="search" />
+            <button
+              type="button"
+              onClick={() => openWindow("about", { ...locations.about, isSpecialView: true })}
+              className="icon-btn cursor-pointer"
+              aria-label={getTranslation(language, "openProfile")}
+              title={getTranslation(language, "openProfile")}
+            >
+              <img src="/icons/user.svg" className="nav-icon" alt="" />
+            </button>
           </li>
           <li>
-            <img src="/icons/user.svg" className="icon-hover" alt="user" />
-          </li>
-          <li>
-            <img
-              src="/icons/mode.svg"
-              className="icon-hover cursor-pointer icon-highlight"
-              alt="mode"
-              style={{ filter: theme === 'dark' ? 'invert(1) brightness(1.3)' : 'invert(0) brightness(1)' }}
+            <button
+              type="button"
               onClick={toggleTheme}
-              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-            />
+              className="icon-highlight cursor-pointer flex items-center justify-center"
+              aria-label={theme === "dark" ? getTranslation(language, "themeLight") : getTranslation(language, "themeDark")}
+              title={theme === "dark" ? getTranslation(language, "themeLight") : getTranslation(language, "themeDark")}
+            >
+              <img src="/icons/mode.svg" alt="" className="w-4 h-4" />
+            </button>
           </li>
         </ul>
-        <time>{dayjs().format("DD/MM/YYYY h:mm ")}</time>
+        <time dateTime={now.toISOString()}>{now.format("DD/MM/YYYY HH:mm")}</time>
       </div>
     </nav>
   );

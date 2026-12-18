@@ -45,48 +45,71 @@ const Archive = () => {
       title: language === "es" ? "Contacto" : "Contact",
       description:
         language === "es"
-          ? "Abre el formulario de contacto para enviarme un mensaje rápido."
-          : "Open the contact form to send me a quick message.",
+          ? "Abre mi tarjeta de contacto para escribirme o conectar en redes."
+          : "Open my contact card to email me or connect on social links.",
       icon: "/images/contact.png",
       onClick: () => openWindow("contact"),
     },
   ];
 
   return (
-    <>
-      <div id="window-header" className="flex items-center justify-between px-4 py-3 bg-[#f3f4f6] border-b border-gray-200 draggable-area">
+    <div className="flex flex-col h-full w-full" style={{ backgroundColor: "var(--window-bg)" }}>
+      <div
+        id="window-header"
+        className="flex items-center justify-between px-4 py-3 draggable-area"
+        style={{
+          backgroundColor: "var(--window-header-bg)",
+          borderBottom: "1px solid var(--border-color)",
+        }}
+      >
         <WindowControlls target="trash" />
-        <h3 className="flex-1 text-center text-sm font-medium text-gray-700">
+        <h3 className="flex-1 text-center text-sm font-medium" style={{ color: "var(--text-primary)" }}>
           {language === "es" ? "Mis Documentos" : "My Documents"}
         </h3>
         <div className="w-10" />
       </div>
 
-      <div className="p-6 grid gap-4 sm:grid-cols-2">
+      <div className="flex-1 overflow-y-auto p-6 grid gap-4 sm:grid-cols-2">
         {items.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={item.onClick}
-            className="group flex flex-col rounded-2xl border border-gray-200 bg-white p-5 text-left shadow-sm transition hover:border-blue-300 hover:shadow-md"
+            className="group flex flex-col justify-between rounded-2xl border p-5 text-left shadow-sm transition hover:border-blue-500/50 hover:shadow-md cursor-pointer"
+            style={{
+              backgroundColor: "var(--surface-card)",
+              borderColor: "var(--border-color)",
+            }}
           >
             <div className="flex items-center justify-between gap-4 mb-4">
               <div className="flex items-center gap-3">
-                <img src={item.icon} alt={item.title} className="h-10 w-10 rounded-xl bg-[#f8fafc] p-2 object-contain" />
+                <img
+                  src={item.icon}
+                  alt={item.title}
+                  className="h-10 w-10 rounded-xl p-2 object-contain"
+                  style={{ backgroundColor: "var(--bg-secondary)" }}
+                />
                 <div>
-                  <p className="text-base font-semibold text-gray-900">{item.title}</p>
-                  <p className="mt-1 text-xs text-gray-500">{item.description}</p>
+                  <p className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+                    {item.title}
+                  </p>
+                  <p className="mt-1 text-xs" style={{ color: "var(--text-secondary)" }}>
+                    {item.description}
+                  </p>
                 </div>
               </div>
-              <ArrowRight className="h-5 w-5 text-gray-400 transition group-hover:text-blue-500" />
+              <ArrowRight
+                className="h-5 w-5 shrink-0 transition group-hover:text-blue-500"
+                style={{ color: "var(--text-secondary)" }}
+              />
             </div>
-            <span className="text-xs uppercase tracking-[0.18em] text-blue-600">
+            <span className="text-xs uppercase tracking-[0.18em] text-blue-500 font-semibold">
               {language === "es" ? "Abrir" : "Open"}
             </span>
           </button>
         ))}
       </div>
-    </>
+    </div>
   );
 };
 

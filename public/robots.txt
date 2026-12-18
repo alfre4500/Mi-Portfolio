@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alfredo-aguero-dev.netlify.app/sitemap.xml
